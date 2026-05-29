@@ -88,7 +88,11 @@ def _build_ssml(text: str, voice: str, speed: float = 1.0) -> str:
     text = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
     text = text.replace('"', "&quot;").replace("'", "&apos;")
 
-    # Insertar pausas naturales
+    # Párrafos reales → pausa larga (el extractor ya unió las líneas partidas)
+    text = re.sub(r'\n\n+',      '<break time="800ms"/> ', text)
+    # Saltos simples residuales → solo espacio (NO pausa, son artefactos del PDF)
+    text = re.sub(r'\n',         ' ', text)
+    # Insertar pausas según puntuación
     text = re.sub(r'\.\s+',      '.<break time="500ms"/> ', text)
     text = re.sub(r',\s+',       ',<break time="180ms"/> ', text)
     text = re.sub(r';\s+',       ';<break time="300ms"/> ', text)
@@ -97,8 +101,6 @@ def _build_ssml(text: str, voice: str, speed: float = 1.0) -> str:
     text = re.sub(r'\.\.\.\s*',  '...<break time="600ms"/> ', text)
     text = re.sub(r'¿\s*',       '<break time="200ms"/>¿', text)
     text = re.sub(r'¡\s*',       '<break time="200ms"/>¡', text)
-    text = re.sub(r'\n\n+',      '<break time="900ms"/> ', text)
-    text = re.sub(r'\n',         '<break time="300ms"/> ', text)
 
     return f'''<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="es-AR">
   <voice name="{voice}">

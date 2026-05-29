@@ -65,11 +65,15 @@ def pack_mp3(chapter_files: list[Path], book, output_dir: Path) -> Path:
     """Une todos los capítulos en un único MP3."""
     ffmpeg = _find_ffmpeg()
     safe_title = _safe_name(book.title)
+    dest = output_dir / f"{safe_title}.mp3"
 
     if len(chapter_files) == 1:
         import shutil
-        dest = output_dir / f"{safe_title}.mp3"
-        shutil.copy(str(chapter_files[0]), str(dest))
+        if not chapter_files[0].exists():
+            raise FileNotFoundError(f"Capítulo no encontrado: {chapter_files[0]}")
+        shutil.copy2(str(chapter_files[0]), str(dest))
+        if not dest.exists():
+            raise RuntimeError(f"No se pudo copiar a {dest}")
         return dest
 
     output_path = output_dir / f"{safe_title}.mp3"

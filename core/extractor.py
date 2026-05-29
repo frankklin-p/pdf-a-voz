@@ -117,18 +117,39 @@ def _split_chapters(text: str) -> list:
 
     chapters = []
     for i, m in enumerate(matches):
-        start = m.start()
-        end   = matches[i + 1].start() if i + 1 < len(matches) else len(text)
-        body  = text[start:end].strip()
+        start    = m.start()
+        end      = matches[i + 1].start() if i + 1 < len(matches) else len(text)
+        title    = m.group(0).strip()
+        # Quitar el título del cuerpo — ya está guardado en title
+        body_raw = text[start + len(m.group(0)):end].strip()
+        body     = _clean_chapter_body(body_raw)
         if len(body.split()) < 40:
             continue
         chapters.append(Chapter(
             index=len(chapters) + 1,
-            title=m.group(0).strip(),
+            title=title,
             text=body,
         ))
 
     return chapters or _split_by_size(text, chunk_words=4000)
+
+
+def _clean_chapter_body(text: str) -> str:
+    """
+    Limpia el cuerpo de un capítulo para que el TTS lo lea de forma natural:
+    - Une líneas partidas por el PDF en oraciones completas
+    - Preserva solo los saltos de párrafo reales (doble salto)
+    - Elimina números de página sueltos al inicio de línea
+    """
+    # Quitar números de página sueltos (líneas con solo dígitos)
+    text = re.sub(r"^\s*\d+\s*$", "", text, flags=re.MULTILINE)
+    # Unir líneas partidas: si la línea no termina en punto/signo, es corte de renglón
+    text = re.sub(r"(?<![.!?])\n(?!\n)", " ", text)
+    # Normalizar múltiples espacios
+    text = re.sub(r" {2,}", " ", text)
+    # Preservar párrafos (doble salto → marcador temporal)
+    text = re.sub(r"\n{2,}", "\n\n", text)
+    return text.strip()
 
 
 def _split_by_size(text: str, chunk_words: int = 4000) -> list:
