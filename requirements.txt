@@ -1,0 +1,6 @@
+# Extracción de texto desde PDF
+pdfplumber>=0.11.0
+pypdf>=4.0.0
+
+# Text-to-Speech con voz neural (Microsoft Edge TTS — gratis, sin API key)
+edge-tts>=6.1.0
